@@ -6,11 +6,12 @@ import { MdSwapHoriz } from "react-icons/md";
 import styles from "./nomineesCard.module.css";
 import AppContext from "../context/AppContext";
 
-const NomineesCard = ({ content, numericId, onVote, onDeleteVote }) => {
+const NomineesCard = ({ content, numericId, onVote, onDeleteVote, votingNotStarted = false }) => {
     const { votes } = useContext(AppContext); 
     const [winnerBackgroundLarger, setWinnerBackgroundLarger]  = useState(false);
 
     const handleVote = () => {
+        if (votingNotStarted) return;
         if (onVote) onVote();
     };
 
@@ -49,21 +50,25 @@ const NomineesCard = ({ content, numericId, onVote, onDeleteVote }) => {
                 />
                 
                 <button 
-                    onClick={!isSelected ? handleVote : undefined}
+                    onClick={!votingNotStarted && !isSelected ? handleVote : undefined}
                     className={
                         `${styles.voteButton} ` + 
                         `${
-                            !hasVotedInCategory
+                            votingNotStarted
+                            ? styles.votingClosed
+                            : !hasVotedInCategory
                             ? styles.vote
                             : !isSelected
                             ? styles.unVote
                             : styles.votado
                         }`
                     }
-                    disabled={hasVotedInCategory && !isSelected} 
+                    disabled={votingNotStarted || (hasVotedInCategory && !isSelected)} 
                 >
                     <span>
-                    {!hasVotedInCategory
+                    {votingNotStarted
+                        ? "VOTAÇÃO EM BREVE"
+                        : !hasVotedInCategory
                         ? "VOTE"
                         : !isSelected
                         ? "VOTE" 
@@ -76,8 +81,9 @@ const NomineesCard = ({ content, numericId, onVote, onDeleteVote }) => {
                 <p>{content.description}</p>
 
                 <button 
-                    onClick={onDeleteVote} 
-                    className={`${styles.exchangeButton} ${isSelected ? styles.exchangeButtonVisible : ""}`}
+                    onClick={!votingNotStarted ? onDeleteVote : undefined} 
+                    disabled={votingNotStarted}
+                    className={`${styles.exchangeButton} ${!votingNotStarted && isSelected ? styles.exchangeButtonVisible : ""}`}
                 >
                     TROCAR VOTO <MdSwapHoriz />
                 </button>
@@ -96,7 +102,8 @@ NomineesCard.propTypes = {
     numericId: PropTypes.number.isRequired,
     showLink: PropTypes.bool,
     onVote: PropTypes.func.isRequired,
-    onDeleteVote: PropTypes.func.isRequired
+    onDeleteVote: PropTypes.func.isRequired,
+    votingNotStarted: PropTypes.bool
 };
 
 export default NomineesCard;

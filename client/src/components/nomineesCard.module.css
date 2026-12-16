@@ -163,6 +163,19 @@
     filter: grayscale(100%);
 }
 
+.votingClosed {
+    background-color: #333 !important;
+    cursor: not-allowed !important;
+}
+
+.votingClosed:hover {
+    background-color: #333 !important;
+}
+
+.votingClosed span {
+    color: rgba(255, 255, 255, 0.7);
+}
+
 .exchangeButton {
     z-index: 50;
     width: 100%;

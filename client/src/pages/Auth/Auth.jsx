@@ -7,7 +7,7 @@ import { useContext, useEffect, useState } from "react";
 import AppContext from "../../context/AppContext";
 
 const Auth = () => {
-    const { login, isAuthenticated, isLoading } = useContext(AppContext);
+    const { login, isAuthenticated, isLoading, showModal } = useContext(AppContext);
     const navigate = useNavigate();
     const [errorMsg, setErrorMsg] = useState("");
     
@@ -33,11 +33,11 @@ const Auth = () => {
                 navigate("/account");
             } else {
                 // Se falhar o login automático, muda para a tela de login
-                alert("Conta criada! Faça login.");
+                showModal("Sua conta foi criada. Agora você já pode entrar.", "success");
                 setIsLoginView(true);
             }
         }).catch((error) => {
-            alert("Erro ao registrar: " + error.response?.data?.msg || "Tente novamente");
+            showModal(`Não foi possível criar a conta. ${error.response?.data?.msg || "Tente novamente."}`, "error");
         });
     };
 

@@ -8,6 +8,11 @@ import { AuthGuard } from '@nestjs/passport';
 export class NomineesController {
     constructor(private readonly nomineesService: NomineesService) {}
 
+    @Put('order/:categoryId')
+    reorder(@Param('categoryId') categoryId: number, @Body() body: { nomineeIds: number[] }, @Req() req) {
+        return this.nomineesService.reorder(categoryId, body.nomineeIds, req.user.userId);
+    }
+
     @Post()
     createNominee(@Body() nomineeDto: NomineeDto, @Req() req){
         return this.nomineesService.createNominee(nomineeDto, req.user.userId)

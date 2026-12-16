@@ -5,7 +5,7 @@ import { FaArrowLeftLong } from "react-icons/fa6";
 import { useContext } from "react";
 import AppContext from "../context/AppContext";
 
-const CategoryNavigator = ({ lowOpacity, navigateTo, token, categoryProgress }) => {
+const CategoryNavigator = ({ lowOpacity, navigateTo, token, categoryProgress, isLoading = false }) => {
 
     const {themeBg} = useContext(AppContext);
 
@@ -16,12 +16,13 @@ const CategoryNavigator = ({ lowOpacity, navigateTo, token, categoryProgress }) 
             </Link>
             <section className={styles.categoriesNomineesSection}>
                 <div 
-                    className={
+                    className={`${isLoading ? styles.disabledNavigation : ""} ${
                         lowOpacity === 1 
                         ? styles.lowOpacity 
                         : styles.setaAnterior
-                    }
-                    onClick={() => navigateTo("prev")}
+                    }`}
+                    aria-disabled={isLoading || lowOpacity === 1}
+                    onClick={() => !isLoading && navigateTo("prev")}
                 >
                     <MdArrowBackIosNew />
                     <p>Anterior</p>
@@ -30,12 +31,13 @@ const CategoryNavigator = ({ lowOpacity, navigateTo, token, categoryProgress }) 
                 <Link to={`/categories/${token}`}>VER CATEGORIAS</Link>
 
                 <div 
-                    className={
+                    className={`${isLoading ? styles.disabledNavigation : ""} ${
                         lowOpacity === 2 
                         ? styles.lowOpacity 
                         : styles.setaProximo
-                    }
-                    onClick={() => navigateTo("next")}
+                    }`}
+                    aria-disabled={isLoading || lowOpacity === 2}
+                    onClick={() => !isLoading && navigateTo("next")}
                 >
                     <p>Próximo</p>
                     <MdArrowForwardIos />

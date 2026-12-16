@@ -1,0 +1,112 @@
+.revealToolbar {
+    display: flex;
+    justify-content: flex-start !important;
+    align-items: center;
+    margin-bottom: 1.5em;
+}
+
+.revealButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65em;
+    padding: 0.9em 1.8em;
+    border-radius: 8px;
+    border: 2px solid rgba(234, 179, 38, 0.88);
+    background: linear-gradient(180deg, #cfa01c 0%, #9e710a 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow:
+        0 0 20px rgba(242, 184, 36, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.revealButton:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow:
+        0 0 28px rgba(242, 184, 36, 0.42),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.revealOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center !important;
+    padding: 1.5rem;
+    background: rgba(5, 6, 16, 0.88);
+    backdrop-filter: blur(8px);
+    pointer-events: all;
+    animation: revealOverlayFade 4s ease-in-out forwards;
+}
+
+.revealPhrase {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(2rem, 5.5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #f7d87c;
+    text-shadow:
+        0 0 28px rgba(242, 184, 36, 0.45),
+        0 0 64px rgba(230, 168, 24, 0.25);
+    animation: revealPhraseFade 3s ease-in-out forwards;
+}
+
+.hiddenYoutubeHost {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    opacity: 0.001;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes revealOverlayFade {
+    0% {
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 1;
+    }
+
+    62% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes revealPhraseFade {
+    0% {
+        opacity: 0;
+        transform: scale(0.93);
+    }
+
+    45% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    62% {
+        opacity: 1;
+        transform: scale(1.02);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+}

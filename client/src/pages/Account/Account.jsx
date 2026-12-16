@@ -8,6 +8,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 // Componente do Card de Premiação Individual
 const GroupCard = ({ group, onUpdate }) => {
+    const { showModal } = useContext(AppContext);
     const [details, setDetails] = useState({ categories: [] });
     
     // Estados locais para edição
@@ -31,7 +32,7 @@ const GroupCard = ({ group, onUpdate }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
     const [copyLinkMessage, setCopyLinkMessage] = useState(false);
 
-    const colors = ['#7c4dff', '#24398e'];
+    const colors = ['#7c4dff', '#24398e', '#2e7d32', '#e91e63', '#4fc3f7', '#8bc34a', '#ef6c00', '#e53935'];
 
     // Carrega detalhes (categorias/indicados) apenas se o token mudar
     useEffect(() => {
@@ -65,7 +66,7 @@ const GroupCard = ({ group, onUpdate }) => {
             
         } catch (err) {
             console.error(err);
-            alert("Erro ao salvar alterações");
+            showModal("Não foi possível salvar as alterações da premiação.", "error");
         }
     };
 
@@ -162,7 +163,7 @@ const GroupCard = ({ group, onUpdate }) => {
                 </button>
 
                 <Link to={`/account/manage/${group.id}`}>
-                    <button className={`${styles.actionBtn} ${styles.editBtn} ${styles[`editBtn${themeColor == "#24398e" ? "Blue" : (themeColor == "#7c4dff" ? "Purple" : "Purple")}`]}`}>
+                    <button className={`${styles.actionBtn} ${styles.editBtn}`} style={{ "--theme-color": themeColor }}>
                         <FaEdit /> GERENCIAR CATEGORIAS
                     </button>
                 </Link>
@@ -172,27 +173,34 @@ const GroupCard = ({ group, onUpdate }) => {
                         <FiExternalLink/> Acessar página
                     </button>
                 </Link>
-            </div>
-
-            {showColorPicker && (
-                <div className={styles.colorPickerBox}>
-                    {colors.map(color => (
-                        <div 
-                            key={color} 
-                            className={styles.colorCircle} 
-                            style={{backgroundColor: color, border: themeColor === color ? '2px solid white' : 'none'}}
-                            onClick={() => handleColorChange(color)}
-                        />
-                    ))}
+                <div className={styles.themeControl}>
+                    {showColorPicker && (
+                        <div className={styles.colorPickerBox} aria-label="Escolha uma cor para o tema">
+                            {colors.map(color => (
+                                <button
+                                    type="button"
+                                    key={color}
+                                    className={`${styles.colorCircle} ${themeColor === color ? styles.selectedColor : ""}`}
+                                    style={{ backgroundColor: color }}
+                                    onClick={() => handleColorChange(color)}
+                                    aria-label={`Selecionar tema ${color}`}
+                                    aria-pressed={themeColor === color}
+                                />
+                            ))}
+                        </div>
+                    )}
+                    <button
+                        type="button"
+                        className={styles.themeBtn}
+                        style={{ backgroundColor: themeColor }}
+                        onClick={() => setShowColorPicker(!showColorPicker)}
+                        title="Alterar cor do tema"
+                        aria-label="Alterar cor do tema"
+                        aria-expanded={showColorPicker}
+                    />
+                    <span className={styles.themeControlLabel}>Tema</span>
                 </div>
-            )}
-            
-            <button 
-                className={styles.themeBtn} 
-                style={{backgroundColor: themeColor}}
-                onClick={() => setShowColorPicker(!showColorPicker)}
-                title="Alterar cor do tema"
-            />
+            </div>
 
         </div>
     );
@@ -200,7 +208,7 @@ const GroupCard = ({ group, onUpdate }) => {
 
 
 const Account = () => {
-    const { isLoading, isAuthenticated } = useContext(AppContext);
+    const { isLoading, isAuthenticated, showModal } = useContext(AppContext);
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("account");
     const location = useLocation();
@@ -264,9 +272,9 @@ const Account = () => {
         e.preventDefault();
         try {
             await api.put("/user", userData);
-            alert("Dados atualizados!");
+            showModal("Seus dados foram atualizados.", "success");
         } catch (err) {
-            alert("Erro ao atualizar");
+            showModal("Não foi possível atualizar seus dados.", "error");
         }
     };
 
@@ -274,12 +282,12 @@ const Account = () => {
         e.preventDefault();
         try {
             await api.post("/groups", newGroup);
-            alert("Premiação Criada!");
+            showModal("Sua premiação foi criada.", "success");
             setNewGroup({ title: "", description: "", start_date: "", end_date: "" });
             setShowCreateForm(false);
             fetchGroups();
         } catch (err) {
-            alert("Erro ao criar");
+            showModal("Não foi possível criar a premiação.", "error");
         }
     };
 
