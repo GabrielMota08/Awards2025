@@ -188,6 +188,18 @@
     box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.4);
 }
 
+.disabledVoteButton {
+    font-size: 15px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.65);
+    padding: 0.8em 2em 0.8em 2em;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.12);
+    cursor: not-allowed;
+    user-select: none;
+}
+
 .timerPurple a{
     background-color: #5717ace6;
 }
@@ -241,76 +253,88 @@
     padding-top: 1em;
 }
 
-/* .honors div{
-    width: 82%;
+.honorsList {
+    width: 90%;
+    margin-top: 1.5em;
+    font-size: 24px;
     display: flex;
+    justify-content: flex-start;
+    flex-direction: row;
     flex-wrap: wrap;
-    align-items: center;
-    margin-block: 1em;
+    list-style-type: none;
+    text-align: start;
+    padding: 0;
 }
 
-.honors div li{
-    transition: filter 0.3s;
-    margin-right: 2em;
-    margin-bottom: 1.5em;
-    filter: grayscale(100%);
-    background-color: #15182C;
-    cursor: pointer;
-    box-shadow: 0px 0px 3px rgba(255, 255, 255, 0.28);
-} 
-
-.honors div li:hover{
-    filter: grayscale(0%);
-} 
-
-.honorsCardB {
-    overflow-x: hidden;
-    width: 16em !important;
+.honorsList > * {
+    margin-right: 1.4em;
 }
-
-.honorsCardB img{
-    width: 22em !important;
-    height: 222.750px !important;
-}
-
-.honorsCardB h2{
-    margin-top: 1.5em !important;
-}
-
 
 .honorsCard {
     display: flex;
-    width: 9.5em;
-    justify-content: start;
+    width: 9em;
+    justify-content: flex-start;
     align-items: center;
     flex-direction: column;
     position: relative;
-    height: 19.3em;
-    overflow-y: hidden;
+    height: auto;
+    min-height: 17em;
+    padding-bottom: 15px;
+    margin-bottom: 10px;
+    list-style: none;
+    transition: transform 0.5s ease, filter 0.5s ease;
 }
 
+.honorsCardA {
+    min-height: 19em !important;
+    height: auto !important;
+}
+
+.honorsCardA img {
+    height: 319px !important;
+    width: 100%;
+    object-fit: cover;
+    z-index: 30;
+    position: relative;
+}
+
+.honorsCardB {
+    width: 16em !important;
+    min-height: 0 !important;
+}
+
+.honorsCardB img {
+    height: 216px !important;
+    width: 100% !important;
+    max-height: 216px !important;
+    object-fit: cover;
+}
 
 .honorsCard img {
     z-index: 30;
     width: 100%;
-    height: 251.150px;
+    position: relative;
+    object-fit: cover;
 }
 
-
-.honorsCard h2{
+.honorsCard h2 {
     z-index: 50;
-    margin-top: 0.6em;
     width: 100%;
-    font-weight: 600;
-    font-size: 18px;
+    font-weight: 700;
+    font-size: 18.5px;
+    text-align: start;
+    margin: 0;
+    margin-top: 7px;
 }
 
-.honorsCard p{
+.honorsCard p {
     z-index: 50;
     width: 100%;
     font-weight: 300;
     font-size: 13px;
-} */
+    text-align: start;
+    margin-top: 5px;
+}
 
 .create {
     background-color: #0f1221;
@@ -484,9 +508,17 @@
         justify-content: center;
     } 
 
-    .honors div{
+    .honorsList {
         width: 92%;
         justify-content: center;
+    }
+
+    .honorsCardB {
+        max-width: 90%;
+    }
+
+    .honorsCardB img {
+        height: 194.4px !important;
     }
 
     .subtitle{
@@ -500,10 +532,6 @@
         line-height: 60px;
     }
 
-    .honors div li{
-        margin-inline: 2em;
-    }
-
     .createOptionsContainer {
         flex-direction: column;
         align-items: center;
@@ -511,6 +539,27 @@
     
     .createBox, .createBoxLink {
         width: 100%;
+    }
+}
+
+@media (max-width: 500px) {
+    .honorsList > * {
+        margin-right: 0;
+        scale: 0.9;
+    }
+}
+
+@media (max-width: 400px) {
+    .honorsList > * {
+        margin-right: 0;
+        scale: 0.8;
+    }
+}
+
+@media (max-width: 300px) {
+    .honorsList > * {
+        margin-right: 0;
+        scale: 0.7;
     }
 }
 

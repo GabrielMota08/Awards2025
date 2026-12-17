@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import AppContext from "../../context/AppContext";
-import ResultsCard from "../../components/resultsCard";
+import WinnerRevealSection from "../../components/WinnerRevealSection";
 import styles from "./Winners.module.css";
 import CategoryNavigator from "../../components/categoryNavigator";
 
@@ -15,7 +15,7 @@ const Winners = () => {
     const [loading, setLoading] = useState(true);
     
     const [lowOpacity, setLowOpacity] = useState(0);
-    const categoryIndex = Number(id);
+    const categoryIndex = Number(id || 0);
 
 useEffect(() => {
         const fetchData = async () => {
@@ -56,13 +56,29 @@ useEffect(() => {
         }
     };
 
-    if (loading) return <div style={{ color: "white", padding: "20px" }}>Carregando...</div>;
+    if (loading) return (
+        <div className={styles.loadingSkeleton} role="status" aria-label="Carregando vencedores">
+            <CategoryNavigator
+                lowOpacity={0}
+                navigateTo={navigateTo}
+                token={token}
+                categoryProgress="-/-"
+                isLoading
+            />
+            <section className={styles.loadingContent}>
+                <div className={`${styles.skeletonBlock} ${styles.loadingTitle}`} />
+                <div className={`${styles.skeletonBlock} ${styles.loadingDescription}`} />
+                <div className={styles.loadingCards}>
+                    {Array.from({ length: 4 }, (_, index) => <div className={styles.loadingCard} key={index} />)}
+                </div>
+            </section>
+        </div>
+    );
     if (!groupData || !groupData.categories[categoryIndex]) {
         return <div style={{ color: "white", padding: "20px" }}>Categoria inválida.</div>;
     }
 
     const currentCategory = groupData.categories[categoryIndex];
-    const nomeados = currentCategory.nominees;
 
     return (
         <div className={styles.indicadosContainer}>
@@ -80,21 +96,10 @@ useEffect(() => {
 
                 <h2>{currentCategory.description}</h2>
 
-                <ul>
-                    {nomeados.map((item, index) => {
-                        const isWinner = winnersMap[currentCategory.id] === item.id;
-
-                        return (
-                            <li key={item.id} style={{ animationDelay: `${index * 0.1}s` }}>
-                                <ResultsCard
-                                    content={item}
-                                    numericId={categoryIndex}
-                                    winner={isWinner}
-                                />
-                            </li>
-                        );
-                    })}
-                </ul>
+                <WinnerRevealSection
+                    category={currentCategory}
+                    winnerId={winnersMap[currentCategory.id]}
+                />
             </section>
         </div>
     );

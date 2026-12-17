@@ -1,4 +1,4 @@
-.indicadosContainer{
+.indicadosContainer {
     width: 100%;
     display: flex;
     justify-content: center;
@@ -6,17 +6,68 @@
             background-size: cover; */
 }
 
-.indicadosContainer .indicadosSection{
+.loadingSkeleton {
+    width: 100%;
+    min-height: 70vh;
+}
+
+.loadingContent {
+    width: 85%;
+    margin: 3em auto 0;
+}
+
+.skeletonBlock,
+.loadingCard {
+    background: linear-gradient(90deg, #303030 25%, #555 50%, #303030 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.4s linear infinite;
+}
+
+.loadingTitle {
+    width: min(420px, 65%);
+    height: 48px;
+    margin-bottom: 0.25em;
+}
+
+.loadingDescription {
+    width: min(600px, 80%);
+    height: 20px;
+    margin-bottom: 1.3em;
+}
+
+.loadingCards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4em;
+}
+
+.loadingCard {
+    width: 9em;
+    height: 14em;
+    border-radius: 3px;
+}
+
+@keyframes skeletonShimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+.indicadosContainer .indicadosSection {
     margin-top: 3em;
     width: 85%;
 }
 
-.indicadosContainer .indicadosSection div{
+.indicadosContainer .indicadosSection div {
     display: flex;
     justify-content: space-between;
 }
 
-.finishButton{
+.finishButton {
     background-color: #0e2581;
     border: 1px solid rgba(255, 255, 255, 0.292);
     color: white;
@@ -24,20 +75,54 @@
     padding-inline: 1em;
 }
 
-.indicadosContainer h1{
+.indicadosContainer h1 {
     color: #A7AAFF;
     font-size: 44px;
     margin-bottom: 0em;
     text-transform: uppercase;
 }
 
-.indicadosContainer h2{
+.indicadosContainer h2 {
     font-weight: 600;
     font-size: 18px;
     margin-bottom: 1.3em;
 }
 
-.indicadosContainer .indicadosSection ul{
+.votingNotOpenNotice {
+    display: inline-block;
+    margin-top: 1em;
+    margin-bottom: 1.5em;
+    padding: 0.9em 1.2em;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(167, 170, 255, 0.35);
+    color: #e4e6ff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.votingNotOpenActions {
+    justify-content: flex-start !important;
+}
+
+.backHomeLink {
+    display: inline-block;
+    padding: 0.7em 1.4em;
+    border-radius: 6px;
+    background-color: rgba(167, 170, 255, 0.18);
+    border: 1px solid rgba(167, 170, 255, 0.45);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.backHomeLink:hover {
+    background-color: rgba(167, 170, 255, 0.3);
+    color: #ffffff;
+}
+
+.indicadosContainer .indicadosSection ul {
     display: flex;
     justify-content: start;
     flex-direction: row;
@@ -46,7 +131,7 @@
     text-align: start;
 }
 
-.indicadosContainer .indicadosSection ul li:first-child{
+.indicadosContainer .indicadosSection ul li:first-child {
     margin-left: 0em;
 }
 
@@ -57,47 +142,60 @@
     animation: slideIn 1s ease-out forwards;
 }
 
-.indicadosContainer .indicadosSection ul > *{
+.indicadosContainer .indicadosSection ul>* {
     margin-right: 1.4em;
 }
 
-@media (max-width: 700px){
-    .indicadosContainer{
+@media (max-width: 700px) {
+    .indicadosContainer {
         /* margin-top: 4.8em; */
     }
-    .indicadosContainer .indicadosSection{
+
+    .indicadosContainer .indicadosSection {
         width: 92%;
     }
 
-    .indicadosContainer .indicadosSection ul{
+    .loadingContent {
+        width: 92%;
+    }
+
+    .loadingCards {
         justify-content: center;
     }
 
-    .indicadosContainer .indicadosSection div{
+    .loadingCard {
+        width: 9em;
+    }
+
+    .indicadosContainer .indicadosSection ul {
         justify-content: center;
     }
 
-    .indicadosContainer .indicadosSection .categorieTitle{
+    .indicadosContainer .indicadosSection div {
+        justify-content: center;
+    }
+
+    .indicadosContainer .indicadosSection .categorieTitle {
         justify-content: start !important;
     }
 }
 
 @media (max-width: 500px) {
-    .indicadosContainer .indicadosSection ul > *{
+    .indicadosContainer .indicadosSection ul>* {
         margin-right: 0;
         scale: 0.9;
     }
 }
 
 @media (max-width: 400px) {
-    .indicadosContainer .indicadosSection ul > *{
+    .indicadosContainer .indicadosSection ul>* {
         margin-right: 0;
         scale: 0.8;
     }
 }
 
 @media (max-width: 300px) {
-    .indicadosContainer .indicadosSection ul > *{
+    .indicadosContainer .indicadosSection ul>* {
         margin-right: 0;
         scale: 0.7;
     }
@@ -106,10 +204,13 @@
 @keyframes slideIn {
     0% {
         opacity: 0;
-        transform: translateX(-10%); /* Começo à esquerda */
+        transform: translateX(-10%);
+        /* Começo à esquerda */
     }
+
     100% {
         opacity: 1;
-        transform: translateX(0); /* Finaliza na posição original */
+        transform: translateX(0);
+        /* Finaliza na posição original */
     }
 }

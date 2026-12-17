@@ -7,7 +7,7 @@ import styles from "./navbar.module.css";
 import AppContext from "../context/AppContext";
 
 const Navbar = () => {
-    const { menuOpen, setMenuOpen, isVotingEnded, themeBg, user } = useContext(AppContext);
+    const { menuOpen, setMenuOpen, isVotingStarted, isVotingEnded, themeBg, user, activeVotingToken } = useContext(AppContext);
     const { token, id } = useParams();
     
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
@@ -44,7 +44,7 @@ const Navbar = () => {
     return (
         <nav id={styles.navbar} className={styles[`navbar${themeBg || "Purple"}`]}>
             <h2>
-                <Link to={`/${token || "1"}`}>
+                <Link to={`/${token || activeVotingToken || "1"}`}>
                     <img src={awards} alt="logo" className={styles.logoImg} />
                 </Link>
             </h2>
@@ -59,13 +59,22 @@ const Navbar = () => {
                 ) : (
                     <>
                         {isVotingEnded ? (
-                            <Link to={`/winners/${token || 1}/${id || 0}`}><p>VENCEDORES</p></Link>
+                            <Link to={`/winners/${token || activeVotingToken || 1}/${id || 0}`}><p>VENCEDORES</p></Link>
                         ) : (
                             <p className={styles.winnerNavbarButton}>VENCEDORES</p>
                         )}
                         
-                        <Link to={`/nominees/${token || 1}/${id || 0}`}><p>VOTAÇÃO</p></Link>
-                        <Link to={`/categories/${token || 1}`}><p>CATEGORIAS</p></Link>
+                        {isVotingStarted ? (
+                            <>
+                                <Link to={`/nominees/${token || activeVotingToken || 1}/${id || 0}`}><p>VOTAÇÃO</p></Link>
+                                <Link to={`/categories/${token || activeVotingToken || 1}`}><p>CATEGORIAS</p></Link>
+                            </>
+                        ) : (
+                            <>
+                                <p className={styles.winnerNavbarButton}>VOTAÇÃO</p>
+                                <p className={styles.winnerNavbarButton}>CATEGORIAS</p>
+                            </>
+                        )}
                     </>
                 )}
             </div>

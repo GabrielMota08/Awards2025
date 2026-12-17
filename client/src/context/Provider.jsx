@@ -2,19 +2,53 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AppContext from './AppContext';
 import PropTypes from 'prop-types';
 import api from '../services/api'; 
+import AlertModal from '../components/AlertModal';
+import { useLocation } from 'react-router-dom';
+
+const getVotingTokenFromPath = (pathname) => {
+    const routeMatch = pathname.match(/^\/(?:nominees|winners|categories|auth)\/([^/]+)/);
+    if (routeMatch) return decodeURIComponent(routeMatch[1]);
+    const firstSegment = pathname.split('/').filter(Boolean)[0];
+    const systemRoutes = ['auth', 'account', 'login', 'register', 'nominees', 'winners', 'categories'];
+    return firstSegment && !systemRoutes.includes(firstSegment) ? decodeURIComponent(firstSegment) : null;
+};
 
 function Provider({ children }) {
+    const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     
     const DEFAULT_TOKEN = "1";
+    const [activeVotingToken, setActiveVotingToken] = useState(() => localStorage.getItem('activeVotingToken') || DEFAULT_TOKEN);
 
+    const [startDate, setStartDate] = useState(null);
     const [targetDate, setTargetDate] = useState(new Date("2026-01-01"));
+    const [isVotingStarted, setIsVotingStarted] = useState(false);
     const [isVotingEnded, setIsVotingEnded] = useState(false);
     
     const [themeBg, setThemeBg] = useState("Purple"); 
+    const [alertModal, setAlertModal] = useState(null);
+
+    const rememberVotingToken = useCallback((token) => {
+        if (!token) return;
+        const normalizedToken = String(token).trim();
+        if (!normalizedToken) return;
+        localStorage.setItem('activeVotingToken', normalizedToken);
+        setActiveVotingToken((currentToken) => {
+            if (currentToken !== normalizedToken) setVotes({});
+            return normalizedToken;
+        });
+    }, []);
+
+    const showModal = useCallback((message, type = "info") => {
+        setAlertModal({ message, type });
+    }, []);
+    const showConfirm = useCallback((message, onConfirm) => {
+        setAlertModal({ message, type: "confirm", onConfirm });
+    }, []);
+    const closeModal = useCallback(() => setAlertModal(null), []);
     
     const shortlisted = []; 
     const [votes, setVotes] = useState({}); 
@@ -41,87 +75,67 @@ function Provider({ children }) {
     useEffect(() => {
         const checkTime = () => {
             const now = new Date();
+            setIsVotingStarted(!startDate || now >= startDate);
             setIsVotingEnded(now > targetDate);
         };
         checkTime();
-        const timer = setInterval(checkTime, 60000);
+        const timer = setInterval(checkTime, 1000);
         return () => clearInterval(timer);
-    }, [targetDate]);
+    }, [startDate, targetDate]);
+
+    useEffect(() => {
+        const routeToken = getVotingTokenFromPath(location.pathname);
+        if (routeToken) rememberVotingToken(routeToken);
+    }, [location.pathname, rememberVotingToken]);
+
+    useEffect(() => {
+        let isCurrent = true;
+        api.get(`/vote-data/${activeVotingToken}`, { skipAuthRedirect: true })
+            .then(async ({ data }) => {
+                if (!isCurrent || !data.group) return;
+                const parsedStart = data.group.start_date ? new Date(data.group.start_date) : null;
+                setStartDate(parsedStart && !Number.isNaN(parsedStart.getTime()) ? parsedStart : null);
+                if (data.group.end_date) setTargetDate(new Date(data.group.end_date));
+                const colorNames = {
+                    "#24398e": "Blue", "#2e7d32": "Green", "#e91e63": "Pink",
+                    "#4fc3f7": "LightBlue", "#8bc34a": "LightGreen", "#ef6c00": "Orange",
+                    "#7c4dff": "Purple", "#e53935": "Red"
+                };
+                setThemeBg(data.group.theme ? colorNames[data.group.theme.toLowerCase()] || "Purple" : "Purple");
+                if (user) await fetchUserVotes(data.group.id);
+            })
+            .catch((error) => console.error("Erro ao carregar dados da votação ativa:", error));
+        return () => { isCurrent = false; };
+    }, [activeVotingToken, user, fetchUserVotes]);
 
     useEffect(() => {
         const initApp = async () => {
             const tokenLS = localStorage.getItem('token');
             const storedUser = localStorage.getItem('user');
-            let currentUser = null;
-
             if (tokenLS && storedUser) {
                 try {
-                    const response = await api.get("/validate-token", {
+                    await api.get("/validate-token", {
                         headers: { Authorization: `Bearer ${tokenLS}` }
                     }).catch(() => null); 
 
-                    if (response && response.data.valid) {
-                        currentUser = JSON.parse(storedUser);
-                        setUser(currentUser);
-                        setIsAuthenticated(true);
-                    } else {
-                        currentUser = JSON.parse(storedUser);
-                        setUser(currentUser);
-                        setIsAuthenticated(true);
-                    }
+                    const storedUserData = JSON.parse(storedUser);
+                    setUser(storedUserData);
+                    setIsAuthenticated(true);
                 } catch (error) {
                     localStorage.removeItem("token");
                     localStorage.removeItem("user");
                 }
             }
 
-            try {
-                const path = window.location.pathname;
-                
-                let match = path.match(/\/(?:nominees|winners|categories)\/([^\/]+)/);
-                let tokenToFetch = match ? match[1] : null;
-
-                if (!tokenToFetch) {
-                    const potentialToken = path.split('/')[1];
-                    const systemRoutes = ["", "auth", "account", "login", "register"];
-                    
-                    if (potentialToken && !systemRoutes.includes(potentialToken)) {
-                        tokenToFetch = potentialToken;
-                    }
-                }
-
-                tokenToFetch = tokenToFetch || DEFAULT_TOKEN;
-
-                if (tokenToFetch) {
-                    const response = await api.get(`/vote-data/${tokenToFetch}`, { skipAuthRedirect: true });
-                    const data = response.data;
-                    
-                    if (data.group) {
-                        if (data.group.end_date) {
-                            setTargetDate(new Date(data.group.end_date));
-                        }
-
-                        if (data.group.theme) {
-                            const color = data.group.theme === "#24398e" ? "Blue" : "Purple";
-                            setThemeBg(color);
-                        } else {
-                            setThemeBg("Purple");
-                        }
-
-                        if (currentUser) {
-                            await fetchUserVotes(data.group.id);
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error("Erro ao carregar dados da votação:", err);
-            } finally {
-                setIsLoading(false);
-            }
+            const tokenToKeep = getVotingTokenFromPath(window.location.pathname)
+                || localStorage.getItem('activeVotingToken')
+                || DEFAULT_TOKEN;
+            rememberVotingToken(tokenToKeep);
+            setIsLoading(false);
         };
 
         initApp();
-    }, [fetchUserVotes]);
+    }, [fetchUserVotes, rememberVotingToken]);
 
     const login = async (email, password) => {
         try {
@@ -160,17 +174,27 @@ function Provider({ children }) {
         votes, 
         saveVote, 
         fetchUserVotes,
+        startDate,
+        setStartDate,
         targetDate, 
         setTargetDate, 
+        isVotingStarted,
         isVotingEnded,
         shortlisted,
         themeBg, 
-        setThemeBg
-    }), [menuOpen, user, isLoading, isAuthenticated, votes, saveVote, fetchUserVotes, targetDate, isVotingEnded, shortlisted, themeBg]);
+        setThemeBg,
+        activeVotingToken,
+        setActiveVotingToken: rememberVotingToken,
+        showModal,
+        showConfirm
+    }), [menuOpen, user, isLoading, isAuthenticated, votes, saveVote, fetchUserVotes, startDate, targetDate, isVotingStarted, isVotingEnded, shortlisted, themeBg, activeVotingToken, rememberVotingToken, showModal, showConfirm]);
 
     return (
         <AppContext.Provider value={value}>
-            {!isLoading && children}
+            <>
+                {!isLoading && children}
+                <AlertModal message={alertModal?.message} type={alertModal?.type} onClose={closeModal} onConfirm={alertModal?.onConfirm} confirmLabel="Remover indicado" />
+            </>
         </AppContext.Provider>
     );
 }

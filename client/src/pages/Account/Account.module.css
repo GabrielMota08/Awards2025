@@ -199,10 +199,12 @@
 
 .groupCard {
     background: transparent;
-    border: 1px solid #333; /* Borda ao redor da premiação inteira */
+    border: 1px solid #333;
+    /* Borda ao redor da premiação inteira */
     border-radius: 12px;
     padding: 30px;
-    position: relative; /* Necessário para o botão flutuante */
+    position: relative;
+    /* Necessário para o botão flutuante */
 }
 
 .groupHeader {
@@ -212,7 +214,8 @@
 .groupTitleInput {
     background: transparent;
     border: none;
-    border-bottom: 2px solid transparent; /* Invisível até focar ou hover */
+    border-bottom: 2px solid transparent;
+    /* Invisível até focar ou hover */
     font-size: 32px;
     font-weight: bold;
     color: white;
@@ -223,7 +226,8 @@
 }
 
 .groupTitleInput:hover {
-    border-bottom: 2px solid #444; /* Dica visual que é editável */
+    border-bottom: 2px solid #444;
+    /* Dica visual que é editável */
     cursor: pointer;
 }
 
@@ -241,11 +245,13 @@
     font-size: 1.1rem;
     width: 100%;
     outline: none;
-    resize: none; /* Remove o ícone de puxar do textarea */
+    resize: none;
+    /* Remove o ícone de puxar do textarea */
     font-family: inherit;
     padding: 5px 0;
     transition: 0.2s;
-    overflow: hidden; /* Opcional, se quiser esconder scrollbar */
+    overflow: hidden;
+    /* Opcional, se quiser esconder scrollbar */
 }
 
 .groupDescInput:hover {
@@ -257,7 +263,7 @@
 .groupDescInput:focus {
     color: white;
     border-bottom: 1px solid #7c4dff;
-    background: rgba(255,255,255,0.02);
+    background: rgba(255, 255, 255, 0.02);
     cursor: text;
 }
 
@@ -281,7 +287,8 @@
 
 .catPreviewTitle {
     margin: 0 0 15px 0;
-    color: #A7AAFF; /* Roxo claro */
+    color: #A7AAFF;
+    /* Roxo claro */
     font-size: 1.1rem;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -310,11 +317,13 @@
 /* IMAGEM RETANGULAR (Tipo Poster) */
 .miniNomineeImg {
     width: 100%;
-    height: 225px; /* Altura maior para formato retrato */
+    height: 225px;
+    /* Altura maior para formato retrato */
     object-fit: cover;
-    border-radius: 4px; /* Cantos levemente arredondados, não bola */
+    border-radius: 4px;
+    /* Cantos levemente arredondados, não bola */
     border: 1px solid #333;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     transition: transform 0.2s;
 }
 
@@ -324,7 +333,7 @@
     text-align: center;
     line-height: 1.2;
     width: 100%;
-    word-wrap: break-word; 
+    word-wrap: break-word;
 }
 
 /* Ações do Grupo */
@@ -365,18 +374,18 @@
     color: white;
 }
 
-.editBtnPurple:hover{
+.editBtnPurple:hover {
     background: #7c4dff;
 }
 
-.editBtnBlue:hover{
+.editBtnBlue:hover {
     background: #24398e;
 }
 
 .openLinkBtn {
-  background: transparent;
-  border: 1px solid #ffffff;
-  color: #ffffff;
+    background: transparent;
+    border: 1px solid #ffffff;
+    color: #ffffff;
 }
 
 .openLinkBtn:hover {
@@ -401,40 +410,53 @@
 
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (max-width: 900px) {
-    .container { 
-        flex-direction: column; 
+    .container {
+        flex-direction: column;
         padding-top: 100px;
         margin: 0 0;
     }
-    .sidebar { 
-        width: 100%; 
-        flex-direction: row; 
-        overflow-x: auto; 
+
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
         border-right: none;
         border-bottom: 1px solid #333;
         padding-bottom: 15px;
         margin-bottom: 30px;
         padding-right: 0;
     }
+
     .content {
         padding-left: 0;
     }
-    .createRow { flex-direction: column; }
 
-    .sidebar div{
+    .createRow {
+        flex-direction: column;
+    }
+
+    .sidebar div {
         margin-right: 1em;
     }
-    .menuItem{
+
+    .menuItem {
         margin-right: 1em;
     }
 }
 
-@media (max-width: 1200px){
+@media (max-width: 1200px) {
     .container {
         margin: 0 5%;
     }
@@ -468,7 +490,8 @@
     transition: 0.2s;
 }
 
-.dateInput:hover, .dateInput:focus {
+.dateInput:hover,
+.dateInput:focus {
     color: white;
     border-bottom: 1px solid #7c4dff;
     outline: none;
@@ -482,11 +505,11 @@
     width: 35px;
     height: 35px;
     border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.2);
+    border: 2px solid rgba(255, 255, 255, 0.2);
     cursor: pointer;
     transition: 0.2s;
     z-index: 10;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 .themeBtn:hover {
@@ -497,16 +520,18 @@
 /* Caixa do Color Picker */
 .colorPickerBox {
     position: absolute;
-    bottom: 70px; /* Acima do botão */
+    bottom: 70px;
+    /* Acima do botão */
     right: 20px;
     background: #1a1a1a;
     border: 1px solid #444;
     padding: 10px;
-    border-radius: 30px; /* Borda arredondada como um "pill" */
+    border-radius: 30px;
+    /* Borda arredondada como um "pill" */
     display: flex;
     gap: 10px;
     z-index: 11;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     animation: fadeIn 0.2s ease;
 }
 
@@ -522,4 +547,71 @@
 .colorCircle:hover {
     border-color: white;
     transform: scale(1.2);
+}
+
+/* Responsive event-card actions and theme selector */
+.groupActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.groupActions > a { display: flex; flex: 1 1 190px; min-width: 0; text-decoration: none; }
+.groupActions > a .actionBtn { width: 100%; min-height: 44px; justify-content: center; box-sizing: border-box; }
+.groupActions > .actionBtn { min-height: 44px; justify-content: center; }
+.editBtn { border: 1px solid var(--theme-color, #7c4dff); color: var(--theme-color, #a7aaff); }
+.editBtn:hover, .editBtnPurple:hover, .editBtnBlue:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #17151e;
+}
+.themeControl {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 5px 0 10px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    background: rgba(255,255,255,.04);
+}
+.themeControlLabel { color: #c7c4d0; font-size: 13px; }
+.themeBtn {
+    position: static;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+    border: 2px solid rgba(255,255,255,.65);
+}
+.colorPickerBox {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    display: grid;
+    grid-template-columns: repeat(4, 38px);
+    gap: 8px;
+    padding: 10px;
+    border-radius: 14px;
+    background: #1a1a22;
+}
+.colorCircle {
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 2px solid transparent;
+}
+.colorCircle:hover { border-color: white; }
+.selectedColor { outline: 2px solid white; outline-offset: 2px; }
+
+@media (max-width: 700px) {
+    .groupCard { padding: 20px 16px; }
+    .groupActions { gap: 9px; }
+    .groupActions > a { flex: 1 1 100%; }
+    .groupActions > .actionBtn { flex: 1 1 100%; }
+    .themeControl { min-height: 46px; }
+    .colorPickerBox { right: auto; left: 0; }
 }

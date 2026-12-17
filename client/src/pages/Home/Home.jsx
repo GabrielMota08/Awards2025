@@ -8,20 +8,29 @@ import { GoChevronDown } from "react-icons/go";
 import { FaPlusCircle } from "react-icons/fa";
 import api from "../../services/api";
 
+const isHonorsCategory = (category) => {
+    const label = String(category?.name || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+    return label.startsWith("men") && label.includes("honrosa");
+};
+
 const Home = () => {
-    const { shortlisted, targetDate, themeBg, setTargetDate } = useContext(AppContext);
+    const { shortlisted, startDate, targetDate, themeBg, setStartDate, setTargetDate, isVotingStarted, activeVotingToken, setActiveVotingToken } = useContext(AppContext);
     const { token, id } = useParams();
     const navigate = useNavigate();
 
-    const activeToken = token || "1";
+    const activeToken = token || activeVotingToken || "1";
 
     const [accessLink, setAccessLink] = useState("");
+    const [honors, setHonors] = useState([]);
+    const [wasVotingNotStarted, setWasVotingNotStarted] = useState(false);
+    const [now, setNow] = useState(() => new Date());
     
     const [timeLeft, setTimeLeft] = useState({
         days: 0, hours: 0, minutes: 0, seconds: 0,
     });
 
-    const isWinnersEnabled = new Date() >= targetDate;
+    const isVotingNotStarted = Boolean(startDate && now < startDate);
+    const isWinnersEnabled = now >= targetDate;
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -33,9 +42,16 @@ const Home = () => {
                 const response = await api.get(`/vote-data/${activeToken}`, { skipAuthRedirect: true });
                 const data = response.data;
 
-                if (data.group && data.group.end_date) {
-                    setTargetDate(new Date(data.group.end_date));
+                if (data.group) {
+                    const parsedStart = data.group.start_date ? new Date(data.group.start_date) : null;
+                    setStartDate(parsedStart && !Number.isNaN(parsedStart.getTime()) ? parsedStart : null);
+                    if (data.group.end_date) {
+                        setTargetDate(new Date(data.group.end_date));
+                    }
                 }
+                const honorsCategory = data.honors || data.categories?.find(isHonorsCategory);
+                setHonors((honorsCategory?.nominees || []).map(person => ({ ...person, img: person.image })));
+                setWasVotingNotStarted(Boolean(data.votingNotStarted));
             
 
             } catch (err) {
@@ -44,7 +60,18 @@ const Home = () => {
         };
 
         fetchHomeData();
-    }, [activeToken, setTargetDate]);
+    }, [activeToken, setStartDate, setTargetDate]);
+
+    useEffect(() => {
+        if (!isVotingStarted || !wasVotingNotStarted || isVotingNotStarted) return;
+        api.get(`/vote-data/${activeToken}`, { skipAuthRedirect: true })
+            .then(({ data }) => {
+                const honorsCategory = data.honors || data.categories?.find(isHonorsCategory);
+                setHonors((honorsCategory?.nominees || []).map(person => ({ ...person, img: person.image })));
+                setWasVotingNotStarted(Boolean(data.votingNotStarted));
+            })
+            .catch((err) => console.error("Erro ao atualizar destaques da Home:", err));
+    }, [isVotingStarted, wasVotingNotStarted, isVotingNotStarted, activeToken]);
 
     const handleScroll = () => {
         const target = document.getElementById("scrollTarget");
@@ -58,9 +85,11 @@ const Home = () => {
     };
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            const now = new Date();
-            const difference = targetDate - now;
+        const updateCountdown = () => {
+            const currentNow = new Date();
+            setNow(currentNow);
+            const countdownTarget = startDate && currentNow < startDate ? startDate : targetDate;
+            const difference = countdownTarget - currentNow;
 
             if (difference > 0) {
                 const days = Math.floor(difference / (1000 * 60 * 60 * 24));
@@ -71,12 +100,14 @@ const Home = () => {
                 setTimeLeft({ days, hours, minutes, seconds });
             } else {
                 setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-                clearInterval(interval);
             }
-        }, 1000);
+        };
+
+        updateCountdown();
+        const interval = setInterval(updateCountdown, 1000);
 
         return () => clearInterval(interval);
-    }, [targetDate]);
+    }, [startDate, targetDate]);
 
     const { days, hours, minutes, seconds } = timeLeft;
 
@@ -85,6 +116,7 @@ const Home = () => {
         if (accessLink.includes("http")) {
             window.location.href = accessLink;
         } else {
+            setActiveVotingToken(accessLink);
             navigate(`/nominees/${accessLink}/0`);
         }
     };
@@ -112,14 +144,20 @@ const Home = () => {
 
                         <Link 
                             to={`/categories/${activeToken}`}
-                            className={styles.animateSlideDelay}
+                            className={
+                                isVotingNotStarted
+                                    ? styles.disableWinners
+                                    : styles.animateSlideDelay
+                            }
+                            aria-disabled={isVotingNotStarted}
+                            tabIndex={isVotingNotStarted ? -1 : undefined}
                         >
                             VEJA OS INDICADOS
                         </Link>
                     </div>
 
                     <div className={`${styles.timer} ${styles[`timer${themeBg || "Purple"}`]}`}>
-                        <h2>OS VENCEDORES SERÃO REVELADOS EM:</h2>
+                        <h2>{isVotingNotStarted ? "A VOTAÇÃO ABRE EM:" : "OS VENCEDORES SERÃO REVELADOS EM:"}</h2>
 
                         <div className={styles.clock}>
                             <p>{days}</p>:
@@ -128,7 +166,13 @@ const Home = () => {
                             <p>{seconds}</p>
                         </div>
 
-                        <Link to={`/nominees/${activeToken}/${id || 0}`}>VOTE AGORA</Link>
+                        {isVotingNotStarted ? (
+                            <span className={styles.disabledVoteButton} aria-disabled="true">
+                                VOTAÇÃO EM BREVE
+                            </span>
+                        ) : (
+                            <Link to={`/nominees/${activeToken}/${id || 0}`}>VOTE AGORA</Link>
+                        )}
                     </div>
                 </section>
 
@@ -138,34 +182,6 @@ const Home = () => {
                     </p>
                 </div>
             </section>
-
-            {shortlisted && shortlisted.length > 0 && (
-                <section className={styles.honors}>
-                    <p className={styles.honorsTitle}>MENÇÕES</p>
-                    <div>
-                        {shortlisted.map((indicado) => (
-                            <li className={styles.honorsCard} key={indicado.id}>
-                                <img
-                                    src={indicado.img}
-                                    alt={indicado.name}
-                                    onLoad={(e) => {
-                                        const img = e.target;
-                                        const parent = img.parentNode;
-                                        parent.classList.remove(styles.honorsCardA, styles.honorsCardB);
-                                        if (img.naturalWidth > img.naturalHeight) {
-                                            parent.classList.add(styles.honorsCardB);
-                                        } else {
-                                            parent.classList.add(styles.honorsCardA);
-                                        }
-                                    }}
-                                />
-                                <h2>{indicado.name}</h2>
-                                <p>{indicado.description}</p>
-                            </li>
-                        ))}
-                    </div>
-                </section>
-            )}
 
             <section className={styles.create}>
                 <p className={styles.honorsTitle}>
@@ -198,6 +214,30 @@ const Home = () => {
                     </Link>
                 </div>
             </section>
+
+            {!isVotingNotStarted && honors.length > 0 && (
+                <section className={styles.honors}>
+                    <p className={styles.honorsTitle}>MENÇÃO HONROSA</p>
+                    <ul className={styles.honorsList}>
+                        {honors.map((indicado) => (
+                            <li
+                                className={styles.honorsCard}
+                                key={indicado.id}
+                            >
+                                <img src={indicado.img} alt={indicado.name}
+                                    onLoad={(e) => {
+                                        const img = e.target;
+                                        const parent = img.parentNode;
+                                        parent.classList.remove(styles.honorsCardA, styles.honorsCardB);
+                                        parent.classList.add(img.naturalWidth > img.naturalHeight ? styles.honorsCardB : styles.honorsCardA);
+                                    }} />
+                                <h2>{indicado.name}</h2>
+                                <p>{indicado.description}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             <section className={styles.footer}>
                 <div className={styles.footerLogo}>

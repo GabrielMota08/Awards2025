@@ -60,6 +60,38 @@
     color: white;
 }
 
+.categories div p.categoriesSkeleton {
+    justify-content: flex-start;
+}
+
+.categorySkeletonCard,
+.titleSkeleton {
+    background: linear-gradient(90deg, #303030 25%, #555 50%, #303030 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.4s linear infinite;
+}
+
+.categorySkeletonCard {
+    width: 150px;
+    height: 150px;
+    border-radius: 3px;
+    margin: 1em;
+    flex: 0 0 150px;
+}
+
+.titleSkeleton {
+    display: inline-block;
+    width: min(320px, 55vw);
+    height: 24px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+@keyframes skeletonShimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
 .categoriesCardPurple a{
     border: solid rgba(192, 125, 255, 0.3) 1px;
 }
@@ -78,6 +110,41 @@
     border: solid rgba(125, 182, 255, 0) 1px;
 }
 
+.votingNotOpenBox {
+    margin: 2em 0.5em 0;
+    padding: 1.5em;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(162, 176, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2em;
+}
+
+.votingNotOpenMessage {
+    font-size: 16px;
+    font-weight: 500;
+    color: #e4e6ff;
+    line-height: 1.5;
+}
+
+.backHomeLink {
+    display: inline-block;
+    padding: 0.7em 1.4em;
+    border-radius: 6px;
+    background-color: rgba(162, 176, 255, 0.18);
+    border: 1px solid rgba(162, 176, 255, 0.45);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.backHomeLink:hover {
+    background-color: rgba(162, 176, 255, 0.3);
+    color: #ffffff;
+}
+
 @media (max-width: 700px){
     .categories div p{
         justify-content: center;
@@ -86,6 +153,14 @@
     .categories div p a {
         width: 90%;
         height: 60px;
+        margin: 0.4em;
+    }
+
+    .categories div p.categoriesSkeleton { justify-content: center; }
+    .categorySkeletonCard {
+        width: 90%;
+        height: 60px;
+        flex-basis: 90%;
         margin: 0.4em;
     }
 }
