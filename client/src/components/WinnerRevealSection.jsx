@@ -18,7 +18,8 @@ const WinnerRevealSection = ({ category, winnerId }) => {
     const isMountedCategoryRef = useRef(true);
     const timerRef = useRef(null);
 
-    const isRevealed = Boolean(revealedCategories[category.id]);
+    const revealAnimation = category.reveal_animation !== false && Number(category.reveal_animation) !== 0;
+    const isRevealed = !revealAnimation || Boolean(revealedCategories[category.id]);
 
     const winnerNominee = useMemo(
         () => category.nominees.find((nominee) => Number(nominee.id) === Number(winnerId)) || null,
@@ -148,7 +149,7 @@ const WinnerRevealSection = ({ category, winnerId }) => {
 
     return (
         <>
-            {!isRevealed && !isRevealing && (
+            {revealAnimation && !isRevealed && !isRevealing && (
                 <div className={styles.revealToolbar}>
                     <button type="button" className={styles.revealButton} onClick={handleRevealWinner}>
                         <FaTrophy /> REVELAR VENCEDOR
@@ -156,7 +157,7 @@ const WinnerRevealSection = ({ category, winnerId }) => {
                 </div>
             )}
 
-            {isRevealing && (
+            {revealAnimation && isRevealing && (
                 <div className={styles.revealOverlay} role="status" aria-live="polite">
                     <p className={styles.revealPhrase}>E o vencedor é...</p>
                 </div>
@@ -165,16 +166,17 @@ const WinnerRevealSection = ({ category, winnerId }) => {
             <div className={styles.hiddenYoutubeHost} aria-hidden="true" ref={playerHostRef} />
 
             <ul>
-                {category.nominees.map((nominee, index) => {
+                {category.nominees.map((nominee) => {
                     const isWinner = Number(winnerId) === Number(nominee.id);
 
                     return (
-                        <li key={nominee.id} style={{ animationDelay: `${index * 0.1}s` }}>
+                        <li key={nominee.id}>
                             <ResultsCard
                                 content={nominee}
                                 numericId={category.id}
                                 winner={isWinner}
                                 revealed={isRevealed}
+                                animateWinner={revealAnimation}
                             />
                         </li>
                     );
@@ -196,6 +198,7 @@ WinnerRevealSection.propTypes = {
                 video_url: PropTypes.string,
             })
         ).isRequired,
+        reveal_animation: PropTypes.oneOfType([PropTypes.bool, PropTypes.number]),
     }).isRequired,
     winnerId: PropTypes.number,
 };

@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import styles from "./resultsCard.module.css";
 import AppContext from "../context/AppContext";
 
-const ResultsCard = ({ content, numericId, winner, revealed = true }) => {
+const ResultsCard = ({ content, numericId, winner, revealed = true, animateWinner = true }) => {
     const { votes } = useContext(AppContext);
     const showWinner = revealed && winner;
     const showExpired = revealed && !winner;
@@ -11,7 +11,7 @@ const ResultsCard = ({ content, numericId, winner, revealed = true }) => {
     return (
         <div 
             className={`${styles.resultsCardDiv} ${
-                showWinner ? styles.winnerCard : showExpired ? styles.voteExpiredDiv : ""
+                showWinner ? `${styles.winnerCard} ${animateWinner ? styles.winnerCardAnimated : ""}` : showExpired ? styles.voteExpiredDiv : ""
             }`}
         >
             <li // Obs: Certifique-se que o pai deste componente seja um <ul>
@@ -68,7 +68,8 @@ ResultsCard.propTypes = {
     numericId: PropTypes.number.isRequired,
     showLink: PropTypes.bool,
     winner: PropTypes.bool,
-    revealed: PropTypes.bool
+    revealed: PropTypes.bool,
+    animateWinner: PropTypes.bool
 };
 
 export default ResultsCard;
