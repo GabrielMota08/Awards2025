@@ -14,7 +14,7 @@ const isHonorsCategory = (value) => {
     return label.startsWith("men") && label.includes("honrosa");
 };
 const saltRounds = 10;
-const SECRET_KEY = process.env.SECRET_KEY || "chave_secreta_dev"; 
+const SECRET_KEY = process.env.SECRET_KEY || "chave_secreta_dev";
 const PORT = process.env.PORT;
 // --- CONFIGURAÇÃO DO DOCKER ---
 // Se estiver rodando via Docker Compose use: host: "mysql_db"
@@ -32,7 +32,7 @@ const db = mysql.createPool({
     // CONFIGURAÇÃO IMPORTANTE PARA O TIDB CLOUD (SSL)
     ssl: {
         minVersion: 'TLSv1.2',
-        rejectUnauthorized: true 
+        rejectUnauthorized: true
         // Se der erro de certificado, troque 'true' por 'false' temporariamente
     }
 });
@@ -71,9 +71,10 @@ const manualWinnerSchemaReady = new Promise((resolve) => db.query(`
 app.use(express.json());
 app.use(cors({
     origin: [
-        "http://localhost:5173",                
-        "http://localhost:3000",                
-        "https://awards2025-kappa.vercel.app/"
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "https://awards2025-kappa.vercel.app/",
+        "https://awards2026-five.vercel.app",
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true
@@ -138,7 +139,7 @@ app.post("/api/login", (req, res) => {
 
     db.query("SELECT * FROM users WHERE email = ?", [email], (err, result) => {
         if (err) return res.send({ msg: err });
-        
+
         if (result.length > 0) {
             bcrypt.compare(password, result[0].password, (error, isMatch) => {
                 if (isMatch) {
@@ -183,7 +184,7 @@ app.put("/api/user", authenticateToken, (req, res) => {
     if (password) {
         bcrypt.hash(password, saltRounds, (error, hash) => {
             if (error) return res.status(500).send(err);
-            
+
             const sql = "UPDATE users SET name = ?, email = ?, password = ? WHERE id = ?";
             db.query(sql, [name, email, hash, userId], (err, result) => {
                 if (err) return res.status(500).send(err);
@@ -216,7 +217,7 @@ app.post("/api/groups", authenticateToken, (req, res) => {
     const token = uuidv4();
 
     const sql = "INSERT INTO award_groups (creator_id, title, description, start_date, end_date, access_token, theme) VALUES (?, ?, ?, ?, ?, ?, ?)";
-    
+
     db.query(sql, [req.userId, title, description, start_date, end_date, token, theme], (err, result) => {
         if (err) return res.status(500).send(err);
         res.send({ msg: "Grupo criado!", groupId: result.insertId, linkToken: token });
@@ -387,7 +388,7 @@ app.post("/api/nominees", authenticateToken, (req, res) => {
     const name = String(req.body.name || "").trim().toLocaleUpperCase("pt-BR");
     const description = String(req.body.description || "").trim();
     if (!name) return res.status(400).send({ msg: "O nome do indicado é obrigatório." });
-    
+
     const sql = "INSERT INTO nominees (category_id, name, description, image_url) VALUES (?, ?, ?, ?)";
     db.query(sql, [categoryId, name, description, imageUrl], (err, result) => {
         if (err) return res.status(500).send(err);
@@ -464,7 +465,7 @@ app.get("/api/vote-data/:token", (req, res) => {
 
     db.query("SELECT * FROM award_groups WHERE access_token = ?", [token], (err, groups) => {
         if (err || groups.length === 0) return res.status(404).send({ msg: "Votação não encontrada" });
-        
+
         const group = groups[0];
         const now = new Date();
         const startDate = group.start_date ? new Date(group.start_date) : null;
@@ -514,7 +515,7 @@ app.get("/api/vote-data/:token", (req, res) => {
             if (err) return res.status(500).send(err);
 
             const categoriesMap = new Map();
-            
+
             rows.forEach(row => {
                 if (!categoriesMap.has(row.cat_id)) {
                     categoriesMap.set(row.cat_id, {
