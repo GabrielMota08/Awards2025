@@ -20,6 +20,10 @@ const Indicados = () => {
     const [lowOpacity, setLowOpacity] = useState(0);
     const categoryIndex = Number(id || 0); 
 
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [categoryIndex]);
+
     // --- CARREGAMENTO DE DADOS ---
     useEffect(() => {
         const fetchData = async () => {

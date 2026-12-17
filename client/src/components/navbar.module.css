@@ -48,6 +48,27 @@
     width: 100%;
 }
 
+.navbarHeader,
+.mobileControls {
+    display: contents;
+}
+
+@media (min-width: 701px) {
+    #navbar h2 { order: 0; }
+    .optionsNavbar {
+        order: 1;
+        flex: 1;
+        width: auto;
+        justify-content: flex-start;
+        margin-left: 1.5em;
+    }
+    .mobileControls > a { order: 2; }
+}
+
+.mobileMenuToggle {
+    display: none;
+}
+
 .optionsNavbar button {
     border: none;
     background-color: transparent;
@@ -106,14 +127,66 @@
 /* Responsividade */
 @media (max-width: 700px) {
     #navbar {
-        flex-wrap: wrap;
-        justify-content: center;
-        padding-inline: 2em;
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        width: 100%;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0.6em 1em;
+        min-height: 0;
+        gap: 0;
     }
+
+    .navbarHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .mobileControls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.1em;
+    }
+
+    .mobileMenuToggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: white;
+        font-size: 30px;
+        cursor: pointer;
+    }
+
+    .mobileControls > a {
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+
+    .mobileControls > a svg { margin-bottom: 0 !important; }
+
     .optionsNavbar {
         justify-content: center;
         flex-direction: column;
+        min-width: 0;
+        width: 100%;
+        text-align: center;
     }
+
+    .mobileMenuCollapsed { display: none; }
+    .mobileMenuExpanded { display: flex; padding: 0.5em 0 0.25em; }
+
     .optionsNavbar a {
         margin-block: 0.4em;
         font-size: 1em;
@@ -130,9 +203,7 @@
         margin-top: 0em !important;
     }
 
-    #navbar div:last-child{
-        margin-top: 0.7em;
-    }
+    #navbar h2 { margin: 0; }
 
     .winnerNavbarButton{
         margin-left: 0em;

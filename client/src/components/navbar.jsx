@@ -7,81 +7,67 @@ import styles from "./navbar.module.css";
 import AppContext from "../context/AppContext";
 
 const Navbar = () => {
-    const { menuOpen, setMenuOpen, isVotingStarted, isVotingEnded, themeBg, user, activeVotingToken } = useContext(AppContext);
+    const { isVotingStarted, isVotingEnded, themeBg, user, activeVotingToken } = useContext(AppContext);
     const { token, id } = useParams();
-    
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
+    const [mobileMenuExpanded, setMobileMenuExpanded] = useState(false);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia("(max-width: 700px)");
-
-        const handleResize = (e) => {
-            setIsMobile(e.matches);
-            if (!e.matches) {
-                setMenuOpen(false);
-            }
+        const handleResize = (event) => {
+            setIsMobile(event.matches);
+            setMobileMenuExpanded(false);
         };
 
-        handleResize(mediaQuery); 
-
+        handleResize(mediaQuery);
         mediaQuery.addEventListener("change", handleResize);
-
         return () => mediaQuery.removeEventListener("change", handleResize);
-    }, [setMenuOpen]);
+    }, []);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            if (isMobile) {
-                setMenuOpen(true); 
-            }
-        };
-
-        window.addEventListener("scroll", handleScroll);
-
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, [isMobile, setMenuOpen]);
+    const votingToken = token || activeVotingToken || 1;
 
     return (
         <nav id={styles.navbar} className={styles[`navbar${themeBg || "Purple"}`]}>
-            <h2>
-                <Link to={`/${token || activeVotingToken || "1"}`}>
-                    <img src={awards} alt="logo" className={styles.logoImg} />
-                </Link>
-            </h2>
-            <div className={styles.optionsNavbar}>
-                {menuOpen ? (
+            <div className={styles.navbarHeader}>
+                <h2>
+                    <Link to={`/${votingToken}`}>
+                        <img src={awards} alt="logo" className={styles.logoImg} />
+                    </Link>
+                </h2>
+                <div className={styles.mobileControls}>
                     <button
-                        className={styles.menuOpenButton}
-                        onClick={() => setMenuOpen(false)}
+                        type="button"
+                        className={styles.mobileMenuToggle}
+                        aria-label={mobileMenuExpanded ? "Fechar menu" : "Abrir menu"}
+                        aria-expanded={mobileMenuExpanded}
+                        onClick={() => setMobileMenuExpanded(open => !open)}
                     >
                         <IoMdMenu />
                     </button>
+                    <Link to={!user ? "/auth" : "/account"} aria-label={user ? "Minha conta" : "Entrar"}>
+                        <BsPerson />
+                    </Link>
+                </div>
+            </div>
+
+            <div className={`${styles.optionsNavbar} ${isMobile ? (mobileMenuExpanded ? styles.mobileMenuExpanded : styles.mobileMenuCollapsed) : ""}`}>
+                {isVotingEnded ? (
+                    <Link to={`/winners/${votingToken}/${id || 0}`}><p>VENCEDORES</p></Link>
+                ) : (
+                    <p className={styles.winnerNavbarButton}>VENCEDORES</p>
+                )}
+
+                {isVotingStarted ? (
+                    <>
+                        <Link to={`/nominees/${votingToken}/${id || 0}`}><p>VOTA{"\u00C7\u00C3O"}</p></Link>
+                        <Link to={`/categories/${votingToken}`}><p>CATEGORIAS</p></Link>
+                    </>
                 ) : (
                     <>
-                        {isVotingEnded ? (
-                            <Link to={`/winners/${token || activeVotingToken || 1}/${id || 0}`}><p>VENCEDORES</p></Link>
-                        ) : (
-                            <p className={styles.winnerNavbarButton}>VENCEDORES</p>
-                        )}
-                        
-                        {isVotingStarted ? (
-                            <>
-                                <Link to={`/nominees/${token || activeVotingToken || 1}/${id || 0}`}><p>VOTAÇÃO</p></Link>
-                                <Link to={`/categories/${token || activeVotingToken || 1}`}><p>CATEGORIAS</p></Link>
-                            </>
-                        ) : (
-                            <>
-                                <p className={styles.winnerNavbarButton}>VOTAÇÃO</p>
-                                <p className={styles.winnerNavbarButton}>CATEGORIAS</p>
-                            </>
-                        )}
+                        <p className={styles.winnerNavbarButton}>VOTA{"\u00C7\u00C3O"}</p>
+                        <p className={styles.winnerNavbarButton}>CATEGORIAS</p>
                     </>
                 )}
-            </div>
-            <div className={menuOpen ? styles.marginTop0em : ""}>
-                <Link to={!user ? "/auth" : "/account"}>
-                    <BsPerson />
-                </Link>
             </div>
         </nav>
     );
