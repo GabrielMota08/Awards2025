@@ -14,10 +14,10 @@
 @media (max-width: 700px) {
 
     .menuOpenOutlet {
-        margin-top: var(--margin-top-mobile-menu-open) !important;
+        margin-top: 0 !important;
     }
 
     #outlet{
-        margin-top: var(--margin-top-mobile);
+        margin-top: 0;
     }
 }

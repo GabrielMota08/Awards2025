@@ -1,7 +1,6 @@
 .indicadosContainer {
     width: 100%;
-    display: flex;
-    justify-content: center;
+    box-sizing: border-box;
     /* background: url('../../assets/Frame_4.png') no-repeat center center;
             background-size: cover; */
 }
@@ -58,8 +57,9 @@
 }
 
 .indicadosContainer .indicadosSection {
-    margin-top: 3em;
+    margin: 3em auto 0;
     width: 85%;
+    box-sizing: border-box;
 }
 
 .indicadosContainer .indicadosSection div {
@@ -153,6 +153,7 @@
 
     .indicadosContainer .indicadosSection {
         width: 92%;
+        margin: 1em auto 0;
     }
 
     .loadingContent {

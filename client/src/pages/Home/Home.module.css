@@ -1,5 +1,7 @@
 .home{
     width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .topHome {
@@ -408,6 +410,7 @@
 
 .inputGroup input {
     flex: 1;
+    min-width: 0;
     padding: 0 15px;
     border-radius: 8px 0 0 8px;
     border: none;
@@ -539,7 +542,22 @@
     
     .createBox, .createBoxLink {
         width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
     }
+
+    .inputGroup { height: auto; flex-direction: column; gap: 0.65em; }
+    .inputGroup input, .inputGroup button { width: 100%; min-height: 42px; border-radius: 8px; }
+    .inputGroup button { padding: 0.7em 1em; }
+
+    .footer { flex-direction: column; }
+    .footerLogo {
+        flex-direction: column;
+        text-align: center;
+        padding: 2em 1em 0.5em;
+    }
+    .footerLogo h1 { width: auto; margin: 0.5em 0; }
+    .footer p { padding: 0 1em 1.5em; margin: 0; }
 }
 
 @media (max-width: 500px) {

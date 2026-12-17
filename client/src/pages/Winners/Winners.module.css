@@ -1,7 +1,6 @@
 .indicadosContainer {
     width: 100%;
-    display: flex;
-    justify-content: center;
+    box-sizing: border-box;
 }
 
 .loadingSkeleton {
@@ -172,8 +171,9 @@
 }
 
 .indicadosContainer .indicadosSection {
-    margin-top: 3em;
+    margin: 3em auto 0;
     width: 85%;
+    box-sizing: border-box;
 }
 
 .indicadosContainer .indicadosSection div {
@@ -264,8 +264,13 @@
     }
 
     .categoriesNominees {
+        position: static;
+        left: auto;
+        z-index: auto;
         justify-content: space-around;
     }
+
+    .indicadosContainer .indicadosSection { margin: 1em auto 0; }
 
     .categoriesNomineesSection a {
         margin-inline: 1.6em;

@@ -16,6 +16,7 @@
     box-sizing: border-box;
     z-index: 100;
     left: 0;
+    top: 91px;
 }
 
 .categoriesNomineesPurple{
@@ -131,6 +132,11 @@
 }
 
 @media (max-width: 700px){
+    .categoriesNominees {
+        position: static;
+        padding-inline: 0.5em;
+        font-size: 13px;
+    }
     .backToHome{
         display: none !important;
     }
