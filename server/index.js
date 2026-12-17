@@ -272,7 +272,7 @@ app.put("/api/categories/:id", authenticateToken, (req, res) => {
     const sql = "UPDATE categories SET name = ?, description = ? WHERE id = ?";
     db.query(sql, [name, description, req.params.id], (err, result) => {
         if (err) return res.status(500).send(err);
-        res.send({msg: "Categoria atualizada!"})
+        res.send({ msg: "Categoria atualizada!" })
     })
 })
 
@@ -497,6 +497,7 @@ app.get("/api/vote-data/:token", (req, res) => {
                 c.name as cat_name,
                 c.description as cat_desc,
                 c.order_index as cat_order,
+                c.reveal_animation as cat_reveal_animation,
                 n.id as nom_id,
                 n.name as nom_name,
                 n.description as nom_desc,
@@ -521,6 +522,7 @@ app.get("/api/vote-data/:token", (req, res) => {
                         name: row.cat_name,
                         description: row.cat_desc,
                         order_index: row.cat_order,
+                        reveal_animation: Boolean(Number(row.cat_reveal_animation)),
                         nominees: []
                     });
                 }
